@@ -184,7 +184,8 @@ def test_web_search_sends_optional_params(web_raw_data: str) -> None:
     body = captured["body"]
     assert body["query"]["page"] == 2
     assert body["region"] == "213"
-    assert body["l10N"] == "LOCALIZATION_EN"
+    assert body["l10n"] == "LOCALIZATION_EN"
+    assert "l10N" not in body
     assert body["query"]["fixTypoMode"] == "FIX_TYPO_MODE_OFF"
 
 

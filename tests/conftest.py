@@ -68,7 +68,9 @@ SAMPLE_GEN_RESPONSE = {
             "url": "https://en.wikipedia.org/wiki/Paris",
             "title": "Paris",
             "usedText": "Paris is the capital of France.",
-        }
+            "used": True,
+        },
+        {"url": "https://example.org/unused", "used": False},
     ],
     "searchQueries": [{"text": "capital of France", "reqId": "r1"}],
     "fixedMisspellQuery": "",
