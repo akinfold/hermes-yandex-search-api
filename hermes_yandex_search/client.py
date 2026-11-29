@@ -148,11 +148,12 @@ class WebResult:
 
 @dataclass(frozen=True)
 class GenerativeSource:
-    """A source cited by the generative answer."""
+    """A search source and whether it was used to generate the answer."""
 
     url: str
     title: str = ""
     used_text: str = ""
+    used: bool = False
 
 
 @dataclass(frozen=True)
@@ -308,7 +309,7 @@ class YandexSearchClient:
         if region:
             payload["region"] = str(region)
         if localization:
-            payload["l10N"] = localization
+            payload["l10n"] = localization
 
         response = self._post(WEB_SEARCH_PATH, payload)
         raw = self._extract_raw_data(response)
@@ -599,12 +600,13 @@ def _extract_description(doc: ET.Element) -> str:
 
 
 def _generative_sources(raw: Any) -> list[GenerativeSource]:
-    """The cited sources, skipping anything that is not an object."""
+    """The returned sources, skipping anything that is not an object."""
     return [
         GenerativeSource(
             url=src.get("url", ""),
             title=src.get("title", ""),
             used_text=src.get("usedText", ""),
+            used=src.get("used", False),
         )
         for src in (raw or [])
         if isinstance(src, dict)

@@ -25,7 +25,7 @@ SCHEMA: dict[str, Any] = {
     "description": (
         "Answer a question using Yandex generative search. Returns a concise, "
         "grounded answer synthesised from live web sources, together with the "
-        "source URLs it cites. Prefer this over plain web search when you want a "
+        "sources and a flag indicating which were used. Prefer this when you want a "
         "direct answer to a factual question rather than a list of links."
     ),
     "parameters": {
@@ -88,7 +88,8 @@ def _success(answer) -> str:
             "success": True,
             "answer": answer.text,
             "sources": [
-                {"url": s.url, "title": s.title, "used_text": s.used_text} for s in answer.sources
+                {"url": s.url, "title": s.title, "used_text": s.used_text, "used": s.used}
+                for s in answer.sources
             ],
             "search_queries": answer.search_queries,
             "fixed_query": answer.fixed_query,

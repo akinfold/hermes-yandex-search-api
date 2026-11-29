@@ -23,7 +23,7 @@ def test_parse_generative_extracts_answer_and_sources() -> None:
     answer = _parse_generative(SAMPLE_GEN_RESPONSE)
     assert isinstance(answer, GenerativeAnswer)
     assert answer.text == "Paris is the capital of France."
-    assert len(answer.sources) == 1
+    assert [source.used for source in answer.sources] == [True, False]
     assert answer.sources[0].url == "https://en.wikipedia.org/wiki/Paris"
     assert answer.sources[0].used_text == "Paris is the capital of France."
     assert answer.search_queries == ["capital of France"]

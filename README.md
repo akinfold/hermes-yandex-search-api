@@ -410,7 +410,7 @@ The tool returns a JSON string. On success:
 {
   "success": true,
   "answer": "Paris is the capital of France.",
-  "sources": [{"url": "https://en.wikipedia.org/wiki/Paris", "title": "Paris", "used_text": ""}],
+  "sources": [{"url": "https://en.wikipedia.org/wiki/Paris", "title": "Paris", "used_text": "", "used": true}],
   "search_queries": ["capital of France"],
   "fixed_query": "",
   "is_answer_rejected": false,
@@ -419,7 +419,7 @@ The tool returns a JSON string. On success:
 ```
 
 - `answer` — the synthesised answer text.
-- `sources` — the sources the answer cites (`url`, `title`, `used_text`; the last two may be empty).
+- `sources` — all sources returned by Yandex. Only entries with `used: true` were used in the answer. `url`, `title` and `used_text` remain available; the latter two may be empty.
 - `search_queries` — the queries Yandex actually ran.
 - `fixed_query` — the typo-corrected query, or an empty string.
 - `is_answer_rejected` — `true` when Yandex declined to answer.

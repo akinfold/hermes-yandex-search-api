@@ -36,6 +36,7 @@ def test_handler_returns_answer_and_sources(
     assert payload["success"] is True
     assert payload["answer"] == "Paris is the capital of France."
     assert payload["sources"][0]["url"] == "https://en.wikipedia.org/wiki/Paris"
+    assert [source["used"] for source in payload["sources"]] == [True, False]
     assert payload["search_queries"] == ["capital of France"]
     assert payload["is_bullet_answer"] is False
 
