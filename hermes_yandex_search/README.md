@@ -47,14 +47,22 @@ printf 'YANDEX_API_KEY=%s\nYANDEX_FOLDER_ID=%s\n' 'your-api-key' 'your-folder-id
 
 # 3. Select Yandex as the web-search backend
 hermes config set web.search_backend yandex
+
+# 4. Only when no extraction backend has a key yet (none of FIRECRAWL_API_KEY,
+#    TAVILY_API_KEY, EXA_API_KEY, PARALLEL_API_KEY, KEENABLE_API_KEY,
+#    PERPLEXITY_API_KEY is set): pin a keyless one so web_extract keeps
+#    working, see "Selecting Yandex as the web-search backend" below
+hermes config set web.extract_backend keenable
 ```
 
-Steps 1 and 3 leave this in `~/.hermes/config.yaml`, if you would rather write it
-yourself:
+Steps 1, 3 and 4 leave this in `~/.hermes/config.yaml`, if you would rather
+write it yourself:
 
 ```yaml
 web:
   search_backend: yandex
+  # only without an extraction key (step 4):
+  # extract_backend: keenable
 plugins:
   enabled:
     - yandex
@@ -386,9 +394,29 @@ plugins:
 ```
 
 The `yandex` backend is search-only: the Yandex Search API returns result
-snippets, not page content, so the plugin does not serve `web_extract`. Page
-extraction keeps using whichever extract-capable backend Hermes resolves, which
-is why the selection above sets `web.search_backend` rather than `web.backend`.
+snippets, not page content, so the plugin does not serve `web_extract`. That is
+why the selection above sets `web.search_backend` rather than `web.backend`.
+
+`web_extract` keeps its own backend as long as Hermes already resolves one that
+can extract, for example an installation holding a Firecrawl, Tavily, Exa,
+Parallel, Keenable or Perplexity key. With no such key, Hermes' autodetect
+offers the `yandex` provider for extraction too, because it takes the first
+available provider without checking what it supports, and every `web_extract`
+call fails with:
+
+```
+Yandex is a search-only backend and cannot extract URL content. Set web.extract_backend to firecrawl, tavily, keenable, exa, or parallel.
+```
+
+Pin an extraction backend in that case. The keyless free tier needs no key;
+`keenable`, `exa`, `parallel` and `firecrawl` all serve `web_extract` without one:
+
+```bash
+hermes config set web.extract_backend keenable
+```
+
+The cause is in Hermes, not in this plugin: it affects every search-only provider
+plugin ([NousResearch/hermes-agent#119529](https://github.com/NousResearch/hermes-agent/issues/119529)).
 
 The `yandex_generative_search` tool becomes available as soon as the plugin is
 enabled — no extra configuration needed. It is registered in the `yandex_search`
